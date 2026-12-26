@@ -3,7 +3,7 @@ import { fair, landing, matches, shuffle, under } from "../src/lib/pick";
 import type { Game } from "../src/lib/types";
 
 it("always stops on the game it chose", () => {
-  for (const n of [1, 2, 3, 7, 9, 16]) for (let i = 0; i < n; i++) for (const w of [-0.5, 0, 0.499]) for (const from of [0, 123.4, 4000]) { const end = landing(from, i, n, 5, w); expect(under(end, n)).toBe(i); expect(end - from).toBeGreaterThan(1000); }
+  for (const n of [1, 2, 3, 7, 9, 16, 121, 500]) for (let i = 0; i < n; i++) for (const w of [-0.5, 0, 0.499]) for (const from of [0, 123.4, 4000]) { const end = landing(from, i, n, 5, w); expect(under(end, n)).toBe(i); expect(end - from).toBeGreaterThan(1000); }
 });
 it("gives every game the same chance", () => {
   const n = 6, times = 30000, hits = Array(n).fill(0); for (let i = 0; i < times; i++) hits[fair(n)]++;
