@@ -12,6 +12,10 @@ export function useDatabase(q: Query | null) {
   ready = null;
 }
 
+/** Vercel can put a prefix on the name (STORAGE_DATABASE_URL), so any name with the right ending will do. */
+export const databaseUrl = (env: Record<string, string | undefined> = process.env) =>
+  env.DATABASE_URL || env.POSTGRES_URL || Object.entries(env).find(([name, value]) => /_(DATABASE|POSTGRES)_URL$/.test(name) && /^postgres(ql)?:/.test(value ?? ""))?.[1];
+
 export const SCHEMA = [
   `create table if not exists games (
     id uuid primary key,
@@ -52,7 +56,7 @@ export const SCHEMA = [
 /** Returns a ready database, or null when none has been connected yet. */
 export async function database(): Promise<Query | null> {
   if (!current) {
-    const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    const url = databaseUrl();
     if (!url) return null;
     const sql = neon(url);
     current = (text, params = []) => sql.query(text, params) as Promise<Row[]>;

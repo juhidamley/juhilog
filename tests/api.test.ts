@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../server/app";
-import { useDatabase } from "../server/db";
+import { databaseUrl, useDatabase } from "../server/db";
 
 const game = (more = {}) => ({ id: crypto.randomUUID(), source: "igdb", sourceId: "1", title: "Carrot Quest", cover: "https://images.igdb.com/x.jpg", coverFlag: false, released: "2020-01-02", meta: { platforms: ["PC"], genres: ["Puzzle"], minutes: 600 }, status: "backlog", ...more });
 let key = "";
@@ -103,4 +103,9 @@ describe("search", () => {
 it("works before a database exists", async () => {
   const url = process.env.DATABASE_URL; delete process.env.DATABASE_URL; useDatabase(null);
   expect((await send("GET", "state")).body).toMatchObject({ mode: "device", canEdit: true }); if (url) process.env.DATABASE_URL = url;
+});
+
+it("finds the database under a prefixed name", () => {
+  expect(databaseUrl({ STORAGE_DATABASE_URL_UNPOOLED: "postgres://no", STORAGE_DATABASE_URL: "postgres://yes" })).toBe("postgres://yes");
+  expect(databaseUrl({ OTHER_DATABASE_URL: "mysql://no" })).toBeUndefined();
 });

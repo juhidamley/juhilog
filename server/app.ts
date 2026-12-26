@@ -30,7 +30,7 @@ export async function app(req: Request): Promise<Response> {
     const sources = { igdb: hasIgdb(), vndb: true };
 
     if (route === "GET /api/state") {
-      if (!q) return json({ mode: "device", canEdit: true, hasPasscode: false, sources, games: [], entries: [] });
+      if (!q) return json({ mode: "device", canEdit: true, hasPasscode: hasPasscode(), sources, games: [], entries: [] });
       return json({ mode: "cloud", canEdit: me.canEdit, hasPasscode: hasPasscode(), sources, ...(await everything(q, me.owner, me.canEdit)) });
     }
     if (route === "GET /api/search") {
