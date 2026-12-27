@@ -59,13 +59,12 @@ describe("games", () => {
     await unlock(); await send("POST", "games", game());
     expect((await send("POST", "games", game())).body.error).toMatch(/already/);
   });
-  it("shows visitors the shelf but not the private parts", async () => {
-    await unlock(); const g = game({ notes: "secret feelings", leftOff: "secret door" });
+  it("tells visitors nothing at all", async () => {
+    await unlock(); const g = game({ notes: "secret feelings" });
     await send("POST", "games", g); await send("POST", "entries", { id: crypto.randomUUID(), gameId: g.id, body: "secret diary" });
     expect(JSON.stringify((await send("GET", "state")).body)).toContain("secret diary");
     key = "";
-    const seen = JSON.stringify((await send("GET", "state")).body);
-    expect(seen).toContain("Carrot Quest"); expect(seen).not.toContain("secret");
+    expect((await send("GET", "state")).body).toMatchObject({ canEdit: false, games: [], entries: [] });
   });
   it.each([[{ rating: 11 }], [{ progress: -1 }], [{ status: "lost" }], [{ cover: "javascript:alert(1)" }], [{ title: " " }], [{ finishedAt: "yesterday" }], [{ hours: "many" }]])("turns down %j", async (bad) => {
     await unlock(); const g = game(); await send("POST", "games", g);

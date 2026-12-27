@@ -119,3 +119,5 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 .toast-home { position: fixed; inset: auto 0 calc(104px + env(safe-area-inset-bottom)); margin: 0 auto; border: 0; padding: 4px; background: none; width: fit-content; max-width: calc(100vw - 20px); overflow: visible; } .toast { display: flex; align-items: center; gap: 10px; background: #fff; box-shadow: var(--edge), 0 8px 0 #3a103033; padding: 6px 12px 6px 8px; color: var(--ink); animation: rise .2s steps(4); } .toast .px { width: 44px; flex: none; } .toast.bad { background: #fff0f2; }
 @media (min-width: 900px) { .dock .px { width: 46px; } .dock { width: 560px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.lock { max-width: 440px; margin: 8vh auto 0; } .lock form { justify-items: stretch; } .guards { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; } .guards .px { width: 30%; max-width: 110px; }
+.lock button .px { width: 28px; }

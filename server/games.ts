@@ -71,11 +71,9 @@ const SELECT = `select id, source, source_id as "sourceId", title, cover, cover_
 const ENTRY = `select id, game_id as "gameId", kind, body, at from entries`;
 const tidy = <T>(r: Row) => ({ ...r, ...(r.at ? { at: new Date(r.at).toISOString() } : { createdAt: new Date(r.createdAt).toISOString(), updatedAt: new Date(r.updatedAt).toISOString() }) }) as T;
 
-/** Visitors get the shelf. Notes, "where I left off" and journal entries stay with Juhi. */
-export async function everything(q: Query, owner: string, canEdit: boolean) {
+export async function everything(q: Query, owner: string) {
   const games = (await q(`${SELECT} where owner = $1 order by updated_at desc`, [owner])).map((r) => tidy<Game>(r));
-  const entries = (await q(`${ENTRY} where owner = $1 ${canEdit ? "" : "and kind = 'status'"} order by at desc limit 400`, [owner])).map((r) => tidy<Entry>(r));
-  if (!canEdit) for (const g of games) { g.notes = ""; g.leftOff = ""; }
+  const entries = (await q(`${ENTRY} where owner = $1 order by at desc limit 400`, [owner])).map((r) => tidy<Entry>(r));
   return { games, entries };
 }
 

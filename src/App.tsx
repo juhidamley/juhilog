@@ -10,6 +10,7 @@ import { ToastHome, useTry } from "./ui";
 import { Add } from "./views/Add";
 import { GameSheet } from "./views/GameSheet";
 import { Home } from "./views/Home";
+import { Lock } from "./views/Lock";
 import { Settings } from "./views/Settings";
 import { Shelf } from "./views/Shelf";
 import { Stats } from "./views/Stats";
@@ -29,11 +30,13 @@ function Pages() {
   }, [attempt]);
   const name = DOCK.find((d) => d[0] === where.view)![1];
   useEffect(() => { document.title = where.view === "home" ? "juhilog" : `${name} · juhilog`; }, [where.view, name]);
+  const locked = store.mode === "cloud" && !store.canEdit;
+  if (!store.loaded || locked) return <><Garden look={look} />{store.loaded && <main><Lock /></main>}</>;
   return <>
     <Garden look={look} />
     <header className="menubar"><a href="/" onClick={(e) => { e.preventDefault(); go("/"); }}><Icon name="daisy" /><h1>juhilog</h1></a>
       <span>{store.offline ? "Offline, showing your last visit" : ""}</span>
-      {store.mode === "cloud" && !store.canEdit && <button onClick={() => go(href("settings"))}><Icon name="lock" />Juhi?</button>}</header>
+    </header>
     <main key={where.view}>
       {where.view === "home" && <Home />}{where.view === "shelf" && <Shelf on={where.shelf} />}{where.view === "wheel" && <Wheel />}{where.view === "add" && <Add />}{where.view === "stats" && <Stats />}{where.view === "settings" && <Settings look={look} onLook={setLook} />}
     </main>

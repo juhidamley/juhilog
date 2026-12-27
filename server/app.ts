@@ -31,7 +31,9 @@ export async function app(req: Request): Promise<Response> {
 
     if (route === "GET /api/state") {
       if (!q) return json({ mode: "device", canEdit: true, hasPasscode: hasPasscode(), sources, games: [], entries: [] });
-      return json({ mode: "cloud", canEdit: me.canEdit, hasPasscode: hasPasscode(), sources, ...(await everything(q, me.owner, me.canEdit)) });
+      // Without the passcode there is nothing to see, not even how many games there are.
+      if (!me.canEdit) return json({ mode: "cloud", canEdit: false, hasPasscode: hasPasscode(), sources, games: [], entries: [] });
+      return json({ mode: "cloud", canEdit: true, hasPasscode: true, sources, ...(await everything(q, me.owner)) });
     }
     if (route === "GET /api/search") {
       // IGDB allows four requests a second for the whole key, so only Juhi gets to spend them.

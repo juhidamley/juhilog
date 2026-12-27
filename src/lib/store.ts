@@ -9,7 +9,9 @@ const get = <T>(k: string): T | null => { try { return JSON.parse(localStorage.g
 const put = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or private */ } };
 
 const blank: Store = { mode: "device", canEdit: false, hasPasscode: false, sources: { igdb: false, vndb: true }, games: [], entries: [], loaded: false, offline: false };
-let state: Store = { ...blank, ...(get<State>(SAVED) ?? {}), loaded: Boolean(get(SAVED)) };
+const saved = get<State>(SAVED);
+// Only a device that was unlocked last time gets to see its last visit.
+let state: Store = saved && (saved.canEdit || saved.mode === "device") ? { ...blank, ...saved, loaded: true } : blank;
 const listeners = new Set<() => void>();
 function set(part: Partial<Store>) {
   state = { ...state, ...part };
@@ -26,7 +28,7 @@ export async function call<T>(path: string, method = "GET", body?: unknown): Pro
   try { r = await fetch(`/api/${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw new Oops("You're offline. Nothing was changed.", 0); }
   const data = await r.json().catch(() => null);
-  if (!r.ok || !data) { if (r.status === 401 && path !== "unlock") set({ canEdit: false }); throw new Oops(data?.error ?? "Something broke on my side. Try again in a moment.", r.status); }
+  if (!r.ok || !data) { if (r.status === 401 && path !== "unlock") set({ canEdit: false, games: [], entries: [], loaded: true }); throw new Oops(data?.error ?? "Something broke on my side. Try again in a moment.", r.status); }
   return data as T;
 }
 
@@ -38,7 +40,7 @@ export async function load() {
     if (mine !== latest) return;
     if (s.mode === "device") { const d = get<Pick<State, "games" | "entries">>(DEVICE); set({ ...s, games: d?.games ?? [], entries: d?.entries ?? [], loaded: true, offline: false }); }
     else set({ ...s, loaded: true, offline: false });
-  } catch (e) { if (mine === latest) set({ offline: true, loaded: true }); if (!(e instanceof Oops && e.status === 0)) throw e; }
+  } catch (e) { if (mine === latest) set({ offline: true, loaded: true, ...(saved || state.loaded ? {} : { mode: "cloud" as const }) }); if (!(e instanceof Oops && e.status === 0)) throw e; }
 }
 
 const now = () => new Date().toISOString();
@@ -101,7 +103,7 @@ export async function bringBack(data: { games: Game[]; entries: Entry[] }) {
 }
 
 export async function unlock(passcode: string) { await call("unlock", "POST", { passcode }); await load(); }
-export async function lock() { await call("unlock", "DELETE"); set({ canEdit: false }); await load(); }
+export async function lock() { await call("unlock", "DELETE"); set({ canEdit: false, games: [], entries: [] }); await load(); }
 
 /** Games added before the database was connected. */
 export const strays = () => { const d = get<Pick<State, "games" | "entries">>(DEVICE); return state.mode === "cloud" && d?.games.length ? d : null; };
