@@ -3,6 +3,7 @@ import { forget, refresh } from "./ani/api";
 import { Arrival, Connect } from "./ani/Connect";
 import { MediaSheet } from "./ani/MediaSheet";
 import * as Ani from "./ani/Pages";
+import { AniWheel } from "./ani/Wheel";
 import { Garden as Wallpaper } from "./art/Garden";
 import { Icon } from "./art/Sprite";
 import type { ArtName } from "./art/sprites";
@@ -33,7 +34,7 @@ const TABS: Record<Where["app"], { name: string; tabs: Tab[] }> = {
   juhi: { name: "juhilog", tabs: [["otome", "Otome", "letter"], ["ani", "Ani", "tv"], ["daily", "Daily", "list"], ["settings", "Settings", "palette"]] },
   settings: { name: "settings", tabs: [["otome", "Otome", "letter"], ["ani", "Ani", "tv"], ["daily", "Daily", "list"], ["settings", "Settings", "palette"]] },
   otome: { name: "otomelog", tabs: [["otome/home", "Playing", "pad"], ["otome/shelf", "Shelves", "books"], ["otome/wheel", "Wheel", "wheel"], ["otome/add", "Add", "plus"], ["otome/stats", "Stats", "chart"]] },
-  ani: { name: "anilog", tabs: [["ani/home", "Watching", "tv"], ["ani/lists", "Lists", "books"], ["ani/find", "Find", "plus"], ["ani/feed", "Feed", "bubble"], ["ani/me", "You", "paw"]] },
+  ani: { name: "anilog", tabs: [["ani/home", "Now", "tv"], ["ani/lists", "Lists", "books"], ["ani/find", "Find", "plus"], ["ani/wheel", "Wheel", "wheel"], ["ani/feed", "Feed", "bubble"], ["ani/me", "You", "paw"]] },
   daily: { name: "dailylog", tabs: [["daily/home", "Today", "list"], ["daily/plan", "Plan", "pencil"], ["daily/garden", "Garden", "daisy"], ["daily/badges", "Badges", "trophy"]] },
 };
 
@@ -42,7 +43,7 @@ function Screen({ where, look, onLook }: { where: Where } & Parameters<typeof Se
   if (app === "settings") return <Settings look={look} onLook={onLook} />;
   if (app === "otome") return view === "shelf" ? <Shelf on={q.get("on") ?? "all"} /> : view === "wheel" ? <Wheel /> : view === "add" ? <Add /> : view === "stats" ? <Stats /> : <Home />;
   if (app === "daily") return view === "plan" ? <Plan /> : view === "garden" ? <Garden /> : view === "badges" ? <Badges /> : <Today day={/^\d{4}-\d\d-\d\d$/.test(q.get("day") ?? "") ? q.get("day")! : today} />;
-  if (app === "ani") return !prefs.anilistToken && !(offline && mode === "cloud") ? <Connect /> : view === "lists" ? <Ani.Lists q={q} /> : view === "find" ? <Ani.Find /> : view === "feed" ? <Ani.Feed /> : view === "me" ? <Ani.Profile /> : <Ani.Home />;
+  if (app === "ani") return !prefs.anilistToken && !(offline && mode === "cloud") ? <Connect /> : view === "lists" ? <Ani.Lists q={q} /> : view === "find" ? <Ani.Find /> : view === "wheel" ? <AniWheel /> : view === "feed" ? <Ani.Feed /> : view === "me" ? <Ani.Profile /> : <Ani.Home />;
   return <Desk />;
 }
 

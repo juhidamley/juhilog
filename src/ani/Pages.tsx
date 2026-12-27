@@ -6,6 +6,7 @@ import { blip } from "../lib/sound";
 import { Bar, Cover, Hearts, Pick, Says, useToast, useTry, Window } from "../ui";
 import { ask, LISTS, out, read, refresh, stale, total, useAni, useAsk, type Activity, type Bell, type Item, type Kind, type List, type Media, type Reply } from "./api";
 import { ago, Card, Face, facts, Grid, heartsOf, listName, Loading, nice, pic, PlusOne, Prose, Row, Trouble, unit, until } from "./parts";
+import { yearOf } from "./pick";
 
 type Page<T> = { Page: { pageInfo: { hasNextPage: boolean } } & T };
 const behind = (i: Item) => { const o = out(i.media); return o && i.media.type === "ANIME" ? Math.max(0, o - i.progress) : 0; };
@@ -28,7 +29,7 @@ export function Home() {
       <Window title="Airing soon">{soon.length ? <ul className="feed">{soon.map((i) => <li key={i.id}><button className="plain" onClick={() => openMedia(i.mediaId)}><Posed pose={ANI[i.status]} /><span><b>{i.media.title.userPreferred}</b>, episode {i.media.nextAiringEpisode!.episode}<time>{until(i.media.nextAiringEpisode!.airingAt)}, {new Date(i.media.nextAiringEpisode!.airingAt * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}</time></span></button></li>)}</ul> : <p className="quiet">Nothing on your lists is airing right now.</p>}</Window></div></div>;
 }
 
-const SORTS: Record<string, [string, (a: Item, b: Item) => number]> = { recent: ["Last updated", (a, b) => b.updatedAt - a.updatedAt], added: ["Last added", (a, b) => b.createdAt - a.createdAt], title: ["Title", (a, b) => a.media.title.userPreferred.localeCompare(b.media.title.userPreferred)], score: ["Your score", (a, b) => b.score - a.score], average: ["Everyone's score", (a, b) => (b.media.averageScore ?? 0) - (a.media.averageScore ?? 0)], year: ["Newest", (a, b) => (b.media.seasonYear ?? 0) - (a.media.seasonYear ?? 0)] };
+const SORTS: Record<string, [string, (a: Item, b: Item) => number]> = { recent: ["Last updated", (a, b) => b.updatedAt - a.updatedAt], added: ["Last added", (a, b) => b.createdAt - a.createdAt], title: ["Title", (a, b) => a.media.title.userPreferred.localeCompare(b.media.title.userPreferred)], score: ["Your score", (a, b) => b.score - a.score], average: ["Everyone's score", (a, b) => (b.media.averageScore ?? 0) - (a.media.averageScore ?? 0)], year: ["Newest", (a, b) => (yearOf(b.media) ?? 0) - (yearOf(a.media) ?? 0)] };
 export function Lists({ q }: { q: URLSearchParams }) {
   const { items, me, error } = useAni(), kind: Kind = q.get("kind") === "manga" ? "MANGA" : "ANIME", on = q.get("on") ?? "CURRENT", [find, setFind] = useState(""), [sort, setSort] = useState("recent"), [genre, setGenre] = useState(""), [many, setMany] = useState(60);
   const mine = useMemo(() => items.filter((i) => i.media.type === kind), [items, kind]), custom = useMemo(() => [...new Set(mine.flatMap((i) => i.lists ?? []))].sort(), [mine]), genres = useMemo(() => [...new Set(mine.flatMap((i) => i.media.genres))].sort(), [mine]);

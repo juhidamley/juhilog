@@ -5,11 +5,12 @@ import { blip, yay } from "../lib/sound";
 import { openMedia } from "../lib/route";
 import { Cover, Hearts, Says, useToast, useTry } from "../ui";
 import { LISTS, out, save, total, useAni, type Format, type Item, type Kind, type List, type Media } from "./api";
+import { yearOf } from "./pick";
 
 const FORMATS: Record<string, string> = { TV: "TV", TV_SHORT: "TV short", MOVIE: "Movie", SPECIAL: "Special", OVA: "OVA", ONA: "ONA", MUSIC: "Music", MANGA: "Manga", NOVEL: "Light novel", ONE_SHOT: "One shot" };
 export const nice = (s: string | null | undefined) => (s ? FORMATS[s] ?? s.charAt(0) + s.slice(1).toLowerCase().replaceAll("_", " ") : "");
 export const listName = (s: List, k: Kind) => (k === "MANGA" ? ANI[s].manga : ANI[s].name);
-export const facts = (m: Media) => [nice(m.format), m.seasonYear, m.averageScore ? `${m.averageScore}%` : ""].filter(Boolean).join(", ");
+export const facts = (m: Media) => [nice(m.format), yearOf(m), m.averageScore ? `${m.averageScore}%` : ""].filter(Boolean).join(", ");
 export const pic = (m: Pick<Media, "title" | "coverImage">) => ({ title: m.title.userPreferred, cover: m.coverImage.large, coverFlag: false });
 export const unit = (m: Pick<Media, "type">) => (m.type === "ANIME" ? "episode" : "chapter");
 export function until(at: number) { const s = at - Date.now() / 1000; if (s <= 0) return "out now"; const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600); return d ? `in ${d}d ${h}h` : h ? `in ${h}h` : `in ${Math.max(1, Math.round(s / 60))}m`; }

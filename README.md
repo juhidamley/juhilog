@@ -6,7 +6,7 @@ A very pink home for keeping track of things, run by three bunnies who moved her
 
 **otomelog** is a game shelf: playing, backlog, on hold, wishlist, finished, dropped. It has half-heart ratings, a journal, search across [VNDB](https://vndb.org) and [IGDB](https://www.igdb.com), and a wheel that picks what to play.
 
-**anilog** is an unofficial client for [AniList](https://anilist.co): your lists, +1 buttons, scores in your own scoring style, what's airing, search, the activity feed and notifications.
+**anilog** is an unofficial client for [AniList](https://anilist.co): your lists, +1 buttons, scores in your own scoring style, what's airing, search, the activity feed, notifications, and a wheel of its own that you can narrow down by genre, tag, length, year and score.
 
 **dailylog** is a checklist for each day of the week. Ticks feed goals, streaks, a garden that grows a flower on every finished day, and badges. Rest days never break a streak.
 

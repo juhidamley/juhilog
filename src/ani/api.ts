@@ -9,7 +9,7 @@ export type List = (typeof LISTS)[number];
 export type Kind = "ANIME" | "MANGA";
 export type Fuzzy = { year: number | null; month: number | null; day: number | null };
 export type Media = {
-  id: number; type: Kind; format: string | null; status: string | null; episodes: number | null; chapters: number | null; volumes: number | null; season: string | null; seasonYear: number | null; averageScore: number | null;
+  id: number; type: Kind; format: string | null; status: string | null; episodes: number | null; chapters: number | null; volumes: number | null; season: string | null; seasonYear: number | null; startDate?: { year: number | null }; averageScore: number | null;
   isAdult: boolean; isFavourite: boolean; siteUrl: string; genres: string[]; title: { userPreferred: string }; coverImage: { large: string | null }; nextAiringEpisode: { airingAt: number; episode: number } | null;
 };
 export type Item = { id: number; mediaId: number; status: List; score: number; progress: number; progressVolumes: number | null; repeat: number; private: boolean; notes: string | null; updatedAt: number; createdAt: number; startedAt: Fuzzy; completedAt: Fuzzy; media: Media; lists?: string[] };

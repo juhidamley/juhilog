@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export const APPS = { otome: ["home", "shelf", "wheel", "add", "stats"], ani: ["home", "lists", "find", "feed", "me"], daily: ["home", "plan", "garden", "badges"] } as const;
+export const APPS = { otome: ["home", "shelf", "wheel", "add", "stats"], ani: ["home", "lists", "find", "wheel", "feed", "me"], daily: ["home", "plan", "garden", "badges"] } as const;
 export type App = keyof typeof APPS;
 export type Where = { app: App | "juhi" | "settings"; view: string; q: URLSearchParams };
 

@@ -1,5 +1,5 @@
 // Everything juhilog ever asks AniList.
-const CARD = `id type format status episodes chapters volumes season seasonYear averageScore isAdult isFavourite siteUrl genres title { userPreferred } coverImage { large } nextAiringEpisode { airingAt episode }`;
+const CARD = `id type format status episodes chapters volumes season seasonYear startDate { year } averageScore isAdult isFavourite siteUrl genres title { userPreferred } coverImage { large } nextAiringEpisode { airingAt episode }`;
 const ENTRY = `id mediaId status score(format: $format) progress progressVolumes repeat private notes updatedAt createdAt startedAt { year month day } completedAt { year month day }`;
 const USER = `id name siteUrl avatar { large }`;
 const ACTIVITY = `__typename
@@ -13,6 +13,10 @@ export const QUERIES = {
   lists: `query ($user: Int, $format: ScoreFormat) {
     anime: MediaListCollection(userId: $user, type: ANIME) { lists { name isCustomList entries { ${ENTRY} media { ${CARD} } } } }
     manga: MediaListCollection(userId: $user, type: MANGA) { lists { name isCustomList entries { ${ENTRY} media { ${CARD} } } } } }`,
+  // Tags are bulky, so only the wheel asks for them.
+  tags: `query ($user: Int) {
+    anime: MediaListCollection(userId: $user, type: ANIME) { lists { entries { media { id tags { name rank isMediaSpoiler isAdult } } } } }
+    manga: MediaListCollection(userId: $user, type: MANGA) { lists { entries { media { id tags { name rank isMediaSpoiler isAdult } } } } } }`,
   media: `query ($id: Int, $format: ScoreFormat) { Media(id: $id) { ${CARD} description(asHtml: false) duration source bannerImage popularity favourites startDate { year month day } endDate { year month day } studios(isMain: true) { nodes { name } }
     mediaListEntry { ${ENTRY} } trailer { id site } externalLinks { id site url type }
     relations { edges { relationType(version: 2) node { ${CARD} } } } characters(sort: [ROLE, RELEVANCE], perPage: 12) { edges { role node { id name { userPreferred } image { large } siteUrl } } }

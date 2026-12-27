@@ -151,3 +151,5 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 .feed a.plain { color: inherit; text-decoration: none; } .feed .plain { box-sizing: border-box; } .bars.wide li { grid-template-columns: 116px 1fr 40px; } .tabs button small { margin-left: 2px; }
 @media (max-width: 480px) { .dock a { font-size: 16px; } .dock .px { width: 36px; } }
 .now { margin-top: 14px; } .row button { white-space: nowrap; } .row button .px { width: 28px; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; } .tags button { min-height: 36px; padding: 3px 9px 4px; font-size: 17px; margin: 2px; } .tags .yes { background: var(--deep); color: #fff; } .tags .yes small { color: var(--soft); } .tags .no { background: var(--empty); text-decoration: line-through; } @media (hover: hover) { .tags .yes:hover { background: color-mix(in srgb, var(--deep) 86%, #fff) !important; } }
+@media (max-width: 400px) { .dock { padding-inline: 2px; } .dock .px { width: 32px; } }
