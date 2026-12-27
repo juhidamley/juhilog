@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Icon } from "../art/Sprite";
 import { THEMES, type Look } from "../lib/look";
 import { bringBack, forgetStrays, lock, strays, today, useStore } from "../lib/store";
+import { Connect } from "../ani/Connect";
+import { savePrefs } from "../lib/daily";
 import { Says, useToast, useTry, Window } from "../ui";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -20,8 +22,8 @@ function Install() {
 
 export function Settings({ look, onLook }: { look: Look; onLook: (l: Partial<Look>) => void }) {
   const store = useStore(), toast = useToast(), attempt = useTry(), [busy, setBusy] = useState(false), found = strays();
-  const save = () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ juhilog: 1, saved: new Date().toISOString(), games: store.games, entries: store.entries }, null, 2)], { type: "application/json" })), a = document.createElement("a"); a.href = url; a.download = `juhilog-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
-  const open = async (file?: File) => { if (!file) return; const n = await attempt(async () => { let data; try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't a juhilog backup."); } return bringBack(data); }); if (n !== undefined) toast(n ? `${n} game${n === 1 ? "" : "s"} came back.` : "Everything in that file is already here."); };
+  const save = () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ juhilog: 1, saved: new Date().toISOString(), games: store.games, entries: store.entries, daily: store.daily }, null, 2)], { type: "application/json" })), a = document.createElement("a"); a.href = url; a.download = `juhilog-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
+  const open = async (file?: File) => { if (!file) return; const n = await attempt(async () => { let data; try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't a juhilog backup."); } return bringBack(data); }); if (n !== undefined) toast(n ? `${n} game${n === 1 ? "" : "s"} came back.` : "No new games in there. Any goals and ticks were put back."); };
   return (
     <div className="columns"><div className="main">
       <Window title="The key">
@@ -34,10 +36,12 @@ export function Settings({ look, onLook }: { look: Look; onLook: (l: Partial<Loo
         <p className="quiet">{look.color ? "Pink is also available." : "Correct."}</p>
         <div className="row"><button aria-pressed={!look.night} onClick={() => onLook({ night: false })}>Day</button><button aria-pressed={look.night} onClick={() => onLook({ night: true })}>Night</button><button aria-pressed={look.snow} onClick={() => onLook({ snow: !look.snow })}>Snow</button><button aria-pressed={look.sound} onClick={() => onLook({ sound: !look.sound })}>Sound</button></div>
       </Window>
+      <Connect />
+      <Window title="Night owl"><label>A new day in dailylog starts at<select value={store.prefs.dayEnds} onChange={(e) => attempt(() => savePrefs({ dayEnds: Number(e.target.value) }))}>{[0, 1, 2, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{h ? `${h} AM` : "Midnight"}</option>)}</select></label><p className="quiet">Anything you tick before then still counts for the night before.</p></Window>
     </div><div className="aside">
       <Window title="Home screen"><Install /></Window>
-      {store.canEdit && <Window title="Backups"><p>One file with every game, rating and note.</p><div className="row"><button onClick={save}>Save a backup</button><label className="button">Open a backup<input type="file" accept="application/json,.json" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} /></label></div></Window>}
-      <Window title="About"><p>juhilog, by Juhi Damley. The bunnies moved here from juhiOS.</p><p className="credit">Game data from <a href="https://www.igdb.com" target="_blank" rel="noreferrer">IGDB</a> and <a href="https://vndb.org" target="_blank" rel="noreferrer">VNDB</a>. <a href="https://github.com/juhidamley/juhilog" target="_blank" rel="noreferrer">Source code</a>.</p></Window>
+      {store.canEdit && <Window title="Backups"><p>One file with every game, note, goal and tick. Your anime and manga live on AniList.</p><div className="row"><button onClick={save}>Save a backup</button><label className="button">Open a backup<input type="file" accept="application/json,.json" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} /></label></div></Window>}
+      <Window title="About"><p>juhilog, by Juhi Damley. The bunnies moved here from juhiOS.</p><p className="credit">Unofficial, and made with the public <a href="https://anilist.co" target="_blank" rel="noreferrer">AniList</a> API. Game data from <a href="https://www.igdb.com" target="_blank" rel="noreferrer">IGDB</a> and <a href="https://vndb.org" target="_blank" rel="noreferrer">VNDB</a>. <a href="https://github.com/juhidamley/juhilog" target="_blank" rel="noreferrer">Source code</a>.</p></Window>
     </div></div>
   );
 }

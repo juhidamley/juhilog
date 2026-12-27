@@ -4,7 +4,7 @@ import { closeGame } from "../lib/route";
 import { yay } from "../lib/sound";
 import { change, erase, moved, remove, useStore, write } from "../lib/store";
 import type { Game, Status } from "../lib/types";
-import { Bar, Cover, Hearts, hours, Shelves, useToast, useTry, when, year } from "../ui";
+import { Bar, Cover, Hearts, hours, Sheet, Shelves, useToast, useTry, when, year } from "../ui";
 
 /** An input that saves when you leave it, not on every key. */
 function Field({ label, value, onSave, area, ...rest }: { label: string; value: string; onSave: (v: string) => void; area?: boolean } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
@@ -24,7 +24,7 @@ function Body({ g }: { g: Game }) {
   const move = async (s: Status) => { if (s === g.status) return; await save(moved(g, s)); if (s === "finished") { yay(); toast(`${g.title} is free! Malloc is so proud.`); } };
   const num = (v: string) => (v.trim() === "" ? null : Number(v)), facts = [year(g), g.meta.developer, g.meta.genres.slice(0, 3).join(", "), hours(g.meta.minutes) && `about ${hours(g.meta.minutes)} to finish`].filter(Boolean);
   return <>
-    <div className="hero"><div><Cover game={g} show={show} />{g.coverFlag && g.cover && canEdit && <button className="link" onClick={() => setShow(!show)}>{show ? "Hide cover" : "Show cover"}</button>}</div><div><h2 id="sheet-title">{g.title}</h2><p className="quiet">{facts.join(", ")}</p><Hearts value={g.rating} size={34} onChange={canEdit ? (rating) => save({ rating }) : undefined} />
+    <div className="hero"><div><Cover game={g} show={show} />{g.coverFlag && g.cover && canEdit && <button className="link" onClick={() => setShow(!show)}>{show ? "Hide cover" : "Show cover"}</button>}</div><div><h2>{g.title}</h2><p className="quiet">{facts.join(", ")}</p><Hearts value={g.rating} size={34} onChange={canEdit ? (rating) => save({ rating }) : undefined} />
       {canEdit ? <button className="fav-button" aria-pressed={g.favorite} onClick={() => save({ favorite: !g.favorite })}>{g.favorite ? "♥ Favorite" : "♡ Favorite"}</button> : <p>{SHELF[g.status].name}</p>}</div></div>
     {canEdit ? <>
       <Shelves value={g.status} onPick={move} />
@@ -44,12 +44,6 @@ function Body({ g }: { g: Game }) {
 }
 
 export function GameSheet({ id }: { id: string }) {
-  const { games } = useStore(), box = useRef<HTMLDialogElement>(null), g = games.find((x) => x.id === id);
-  useEffect(() => { const d = box.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
-  return (
-    <dialog ref={box} className="window sheet" aria-labelledby="sheet-title" onCancel={(e) => { e.preventDefault(); closeGame(); }} onPointerDown={(e) => { if (e.target === box.current) closeGame(); }}>
-      <header><button className="heart" onClick={closeGame} aria-label="Close">♥</button><h2 aria-hidden="true">{g ? SHELF[g.status].name : "Hm"}</h2></header>
-      <div className="inside" tabIndex={-1} autoFocus>{g ? <Body key={g.id} g={g} /> : <p id="sheet-title">That game isn't here anymore.</p>}</div>
-    </dialog>
-  );
+  const { games } = useStore(), g = games.find((x) => x.id === id);
+  return <Sheet title={g ? SHELF[g.status].name : "Hm"} onClose={closeGame}>{g ? <Body key={g.id} g={g} /> : <p>That game isn't here anymore.</p>}</Sheet>;
 }

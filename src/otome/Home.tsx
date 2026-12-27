@@ -9,7 +9,7 @@ const WENT: Record<Status, string> = { playing: "is being played", backlog: "wen
 
 function advice(games: Game[], canEdit: boolean) {
   const n = (s: string) => games.filter((g) => g.status === s).length, back = n("backlog"), play = n("playing"), hold = n("hold");
-  if (!canEdit) return { who: "clover" as const, text: "Welcome! This is Juhi's game shelf. Have a look around, but please don't feed Malloc any more games." };
+  if (!canEdit) return { who: "clover" as const, text: "Hello!" };
   if (!games.length) return { who: "clover" as const, text: "It's very tidy in here. Add your first game and I'll find it a nice shelf." };
   if (play > 4) return { who: "pixel" as const, text: `${play} games at once? I feel faint just looking at it.` };
   if (hold > 3) return { who: "clover" as const, text: `${hold} games are napping. Shall we wake one up?` };
@@ -37,10 +37,10 @@ export function Home() {
                 {canEdit && <div className="row">{g.progress < 100 && <button onClick={() => attempt(() => change(g.id, { progress: Math.min(100, g.progress + 10) }))}>+10%</button>}<button onClick={() => openGame(g.id)}>Update</button></div>}
               </div>
             </li>))}</ul>
-            : <div className="empty"><Mascot status="playing" className="bob" /><p>{SHELF.playing.empty}</p>{canEdit && <div className="row"><button className="go" onClick={() => go(href("wheel"))}>Spin the wheel</button><button onClick={() => go(href("add"))}>Add a game</button></div>}</div>}
+            : <div className="empty"><Mascot status="playing" className="bob" /><p>{SHELF.playing.empty}</p>{canEdit && <div className="row"><button className="go" onClick={() => go(href("otome/wheel"))}>Spin the wheel</button><button onClick={() => go(href("otome/add"))}>Add a game</button></div>}</div>}
         </Window>
         <Window title="The shelves">
-          <div className="tiles">{STATUSES.map((s) => <button key={s} onClick={() => go(href("shelf", { on: s }))}><Mascot status={s} /><b>{games.filter((g) => g.status === s).length}</b><span>{SHELF[s].short}</span><small>{SHELF[s].line}</small></button>)}</div>
+          <div className="tiles">{STATUSES.map((s) => <button key={s} onClick={() => go(href("otome/shelf", { on: s }))}><Mascot status={s} /><b>{games.filter((g) => g.status === s).length}</b><span>{SHELF[s].short}</span><small>{SHELF[s].line}</small></button>)}</div>
         </Window>
       </div>
       <div className="aside">

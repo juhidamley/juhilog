@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Query } from "./db.js";
 
 // One person, one passcode, for now. Everything that asks "who is this?" goes through viewer(),
@@ -18,6 +18,20 @@ const same = (a: string, b: string) => timingSafeEqual(sha(a), sha(b));
 // The signing key comes from the passcode, so changing the passcode locks every device again.
 const sign = (expires: number) =>
   createHmac("sha256", sha(`juhilog:${passcode()}`)).update(`v1.${expires}`).digest("base64url");
+
+/** The AniList sign-in is stored scrambled. Changing the passcode makes it unreadable, so you'd connect again. */
+const vault = () => sha(`juhilog-vault:${passcode()}`);
+export function hide(text: string) {
+  const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", vault(), iv), body = Buffer.concat([c.update(text, "utf8"), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64url");
+}
+export function show(hidden: string) {
+  try {
+    const b = Buffer.from(hidden, "base64url"), d = createDecipheriv("aes-256-gcm", vault(), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return d.update(b.subarray(28), undefined, "utf8") + d.final("utf8");
+  } catch { return null; }
+}
 
 export function viewer(req: Request): Viewer {
   const locked = { owner: OWNER, canEdit: false };

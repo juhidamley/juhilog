@@ -38,4 +38,40 @@ create table if not exists entries (
 
 create index if not exists entries_owner_at on entries (owner, at desc);
 
+create table if not exists daily_goals (
+  id uuid primary key,
+  owner text not null default 'juhi',
+  name text not null,
+  icon text not null default 'daisy',
+  weekly smallint not null default 0,
+  sort real not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists daily_tasks (
+  id uuid primary key,
+  owner text not null default 'juhi',
+  goal_id uuid references daily_goals (id) on delete set null,
+  name text not null,
+  times smallint not null default 1 check (times between 1 and 50),
+  rules jsonb not null default '[]',
+  once date,
+  sort real not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists daily_checks (
+  owner text not null default 'juhi',
+  task_id uuid not null references daily_tasks (id) on delete cascade,
+  day date not null,
+  count smallint not null check (count between 1 and 50),
+  primary key (task_id, day)
+);
+
+create index if not exists daily_checks_owner_day on daily_checks (owner, day);
+
+create table if not exists daily_rest (owner text not null default 'juhi', day date not null, primary key (owner, day));
+
+create table if not exists settings (owner text not null default 'juhi', name text not null, value jsonb not null, primary key (owner, name));
+
 create table if not exists unlock_attempts (who text not null, at timestamptz not null default now());

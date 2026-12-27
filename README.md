@@ -1,15 +1,16 @@
 # juhilog
 
-A very pink video game log, run by three bunnies who moved here from juhiOS.
+A very pink home for keeping track of things, run by three bunnies who moved here from juhiOS. There are three little apps inside, all behind one passcode.
 
 ![Three pixel art bunnies in a snowy garden](public/og.png)
 
-- Six shelves: playing, backlog, on hold, wishlist, finished, dropped
-- Ratings in half hearts, progress, hours, dates, notes, a journal, and "where I left off"
-- A wheel that picks what to play, with filters for shelf, platform and length
-- Search across [IGDB](https://www.igdb.com) (games) and [VNDB](https://vndb.org) (visual novels), plus adding by hand
-- Installs to a home screen, and shows your last visit when you're offline
-- Private: without the passcode, all anyone sees is a locked garden
+**otomelog** is a game shelf: playing, backlog, on hold, wishlist, finished, dropped. It has half-heart ratings, a journal, search across [VNDB](https://vndb.org) and [IGDB](https://www.igdb.com), and a wheel that picks what to play.
+
+**anilog** is an unofficial client for [AniList](https://anilist.co): your lists, +1 buttons, scores in your own scoring style, what's airing, search, the activity feed and notifications.
+
+**dailylog** is a checklist for each day of the week. Ticks feed goals, streaks, a garden that grows a flower on every finished day, and badges. Rest days never break a streak.
+
+It installs to a home screen, shows your last visit offline, and dailylog ticks made offline are sent later.
 
 ## Setup on Vercel
 
@@ -21,7 +22,8 @@ Import this repo into Vercel. It works right away in preview mode, where games s
    1. Turn on two-factor authentication for your Twitch account.
    2. Open the [Twitch developer console](https://dev.twitch.tv/console/apps) and register an application. Use `http://localhost` as the redirect URL and choose Confidential as the client type.
    3. Add its Client ID as `IGDB_CLIENT_ID` and a new secret as `IGDB_CLIENT_SECRET`.
-4. **Redeploy**, so the new settings take effect.
+4. **AniList.** Open anilog and follow the steps there. It needs a client ID (not the secret) from AniList's developer settings, with `https://your-address/ani` as the redirect URL.
+5. **Redeploy**, so the new settings take effect.
 
 VNDB needs no key. IGDB and VNDB data are both free for non-commercial use.
 
@@ -46,10 +48,15 @@ npm run icons   # redraw the favicon, app icons and link preview (needs Playwrig
 | --- | --- |
 | `api/` | One thin file per Vercel Function |
 | `server/` | Routes, database, passcode, game search |
-| `src/views/` | The screens |
+| `src/juhi/` | The desk, the lock and settings |
+| `src/otome/`, `src/ani/`, `src/daily/` | The three apps |
+| `src/ani/queries.ts` | Everything juhilog ever asks AniList |
+| `src/lib/days.ts` | Streaks, goals and badges, worked out from the ticks |
 | `src/art/` | Every sprite, as text |
 | `sql/schema.sql` | A readable copy of the tables |
 
 Without the passcode, the server sends nothing at all about what's inside.
+
+AniList requests go straight from your browser to AniList. The sign-in is stored encrypted with a key made from your passcode, only reaches unlocked devices, and is never saved on them.
 
 To add sign-in later, change `viewer()` in `server/auth.ts` to return the signed-in person. Every row already has an `owner`.

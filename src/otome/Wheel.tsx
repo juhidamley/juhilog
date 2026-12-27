@@ -60,7 +60,7 @@ export function Wheel() {
     raf.current = requestAnimationFrame(step);
   }
   const again = (without: Game) => { setWon(null); setSkip([...skip, without.id]); };
-  const play = async (g: Game) => { if (g.status === "playing") return openGame(g.id); if (await attempt(async () => { await change(g.id, moved(g, "playing")); return true; })) { toast(`${g.title} it is. Have fun!`); go(href("home")); } };
+  const play = async (g: Game) => { if (g.status === "playing") return openGame(g.id); if (await attempt(async () => { await change(g.id, moved(g, "playing")); return true; })) { toast(`${g.title} it is. Have fun!`); go(href("otome/home")); } };
   return (
     <div className="columns">
       <div className="main"><Window title="Spin the wheel">

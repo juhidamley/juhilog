@@ -16,7 +16,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); delete process.en
 
 describe("the key", () => {
   it("keeps visitors from changing or searching anything", async () => {
-    for (const [m, p] of [["POST", "games"], ["PATCH", "games?id=x"], ["DELETE", "games?id=x"], ["POST", "entries"], ["POST", "restore"], ["GET", "search?q=zelda"]]) expect((await send(m, p, m === "GET" ? undefined : {})).status).toBe(401);
+    for (const [m, p] of [["POST", "daily?what=task"], ["DELETE", "daily?what=goal&id=x"], ["POST", "settings"], ["POST", "games"], ["PATCH", "games?id=x"], ["DELETE", "games?id=x"], ["POST", "entries"], ["POST", "restore"], ["GET", "search?q=zelda"]]) expect((await send(m, p, m === "GET" ? undefined : {})).status).toBe(401);
   });
   it("opens with the right passcode and stays shut otherwise", async () => {
     expect((await send("POST", "unlock", { passcode: "nope" })).status).toBe(401);
@@ -107,4 +107,33 @@ it("works before a database exists", async () => {
 it("finds the database under a prefixed name", () => {
   expect(databaseUrl({ STORAGE_DATABASE_URL_UNPOOLED: "postgres://no", STORAGE_DATABASE_URL: "postgres://yes" })).toBe("postgres://yes");
   expect(databaseUrl({ OTHER_DATABASE_URL: "mysql://no" })).toBeUndefined();
+});
+
+describe("daily", () => {
+  const goal = { id: crypto.randomUUID(), name: "Read", icon: "books", weekly: 3, sort: 1 }, task = { id: crypto.randomUUID(), goalId: goal.id, name: "Ten pages", times: 2, rules: [{ from: "2026-01-01", days: 62 }], once: null, sort: 1 };
+  const setUp = async () => { await unlock(); await send("POST", "daily?what=goal", goal); await send("POST", "daily?what=task", task); await send("POST", "daily?what=check", { taskId: task.id, day: "2026-06-01", count: 2 }); await send("POST", "daily?what=rest", { day: "2026-06-02", on: true }); };
+  it("saves goals, tasks, ticks and rest days", async () => {
+    await setUp(); await send("POST", "daily?what=check", { taskId: task.id, day: "2026-06-01", count: 1 });
+    let d = (await send("GET", "state")).body.daily; expect(d).toMatchObject({ goals: [goal], tasks: [task], checks: { "2026-06-01": { [task.id]: 1 } }, rest: ["2026-06-02"] });
+    await send("POST", "daily?what=check", { taskId: task.id, day: "2026-06-01", count: 0 }); await send("POST", "daily?what=rest", { day: "2026-06-02", on: false }); await send("DELETE", `daily?what=goal&id=${goal.id}`);
+    d = (await send("GET", "state")).body.daily; expect(d).toMatchObject({ goals: [], checks: {}, rest: [] }); expect(d.tasks[0].goalId).toBeNull();
+  });
+  it("comes back from a backup", async () => {
+    await setUp(); const { games, entries, daily } = (await send("GET", "state")).body; await send("DELETE", `daily?what=task&id=${task.id}`); await send("DELETE", `daily?what=goal&id=${goal.id}`);
+    expect((await send("POST", "restore", { games, entries, daily })).status).toBe(200); expect((await send("GET", "state")).body.daily).toEqual(daily);
+  });
+  it.each([["task", { ...task, times: 0 }], ["task", { ...task, rules: [{ from: "2026-01-01", days: 200 }] }], ["goal", { ...goal, name: " " }], ["check", { taskId: "x", day: "2026-06-01", count: 1 }], ["check", { taskId: task.id, day: "soon", count: 1 }], ["cake", {}]])("turns down a bad %s", async (what, b) => { await unlock(); expect((await send("POST", `daily?what=${what}`, b)).status).toBe(400); });
+});
+
+describe("the AniList sign-in", () => {
+  const token = "eyJhbGciOi.abc_DEF-123.signature";
+  it("is scrambled in the database and only opens for an unlocked device", async () => {
+    const db = new PGlite(); useDatabase(async (t, p = []) => (await db.query(t, p)).rows as any[]); await unlock();
+    expect((await send("POST", "settings", { anilistClient: "1234", anilistToken: token, dayEnds: 3 })).body).toEqual({ dayEnds: 3, anilistClient: "1234", anilistToken: token });
+    expect(JSON.stringify((await db.query("select * from settings")).rows)).not.toContain("abc_DEF");
+    const mine = key; key = ""; expect(JSON.stringify((await send("GET", "state")).body)).not.toContain("abc_DEF"); key = mine;
+    process.env.JUHILOG_PASSCODE = "changed"; await send("POST", "unlock", { passcode: "changed" }).then((r) => { key = r.cookie!.split(";")[0]; });
+    expect((await send("GET", "state")).body.prefs).toMatchObject({ anilistToken: null, anilistClient: "1234" });
+  });
+  it("turns down nonsense", async () => { await unlock(); for (const b of [{ anilistClient: "abc" }, { anilistToken: "<script>" }, { dayEnds: 20 }]) expect((await send("POST", "settings", b)).status).toBe(400); });
 });

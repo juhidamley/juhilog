@@ -1,7 +1,9 @@
 import { hasPasscode, keyCookie, tryPasscode, viewer } from "./auth.js";
 import { database, type Row } from "./db.js";
+import { daily, dropDaily, restoreDaily, saveDaily } from "./daily.js";
 import { addGame, addNote, Bad, changeGame, everything, removeGame, removeNote, restore } from "./games.js";
 import { hasIgdb, search } from "./search.js";
+import { prefs, savePrefs } from "./settings.js";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -33,7 +35,7 @@ export async function app(req: Request): Promise<Response> {
       if (!q) return json({ mode: "device", canEdit: true, hasPasscode: hasPasscode(), sources, games: [], entries: [] });
       // Without the passcode there is nothing to see, not even how many games there are.
       if (!me.canEdit) return json({ mode: "cloud", canEdit: false, hasPasscode: hasPasscode(), sources, games: [], entries: [] });
-      return json({ mode: "cloud", canEdit: true, hasPasscode: true, sources, ...(await everything(q, me.owner)) });
+      return json({ mode: "cloud", canEdit: true, hasPasscode: true, sources, ...(await everything(q, me.owner)), prefs: await prefs(q, me.owner), daily: await daily(q, me.owner) });
     }
     if (route === "GET /api/search") {
       // IGDB allows four requests a second for the whole key, so only Juhi gets to spend them.
@@ -61,7 +63,10 @@ export async function app(req: Request): Promise<Response> {
       case "DELETE /api/games": await removeGame(q, me.owner, id); return json({ ok: true });
       case "POST /api/entries": return json(await addNote(q, me.owner, await body(req)), 201);
       case "DELETE /api/entries": await removeNote(q, me.owner, id); return json({ ok: true });
-      case "POST /api/restore": return json({ added: await restore(q, me.owner, await body(req)) });
+      case "POST /api/daily": await saveDaily(q, me.owner, url.searchParams.get("what"), await body(req)); return json({ ok: true });
+      case "DELETE /api/daily": await dropDaily(q, me.owner, url.searchParams.get("what"), id); return json({ ok: true });
+      case "POST /api/settings": return json(await savePrefs(q, me.owner, await body(req)));
+      case "POST /api/restore": { const b = await body(req), added = await restore(q, me.owner, b); if (b.daily) await restoreDaily(q, me.owner, b.daily); return json({ added }); }
     }
     return no("There's nothing here.", 404);
   } catch (error) {

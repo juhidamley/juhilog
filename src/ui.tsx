@@ -9,6 +9,18 @@ export const Window = ({ title, children, className = "", side }: { title: strin
   <section className={`window ${className}`}><header><h2>{title}</h2>{side}</header><div className="inside">{children}</div></section>
 );
 
+/** A window that opens on top of everything. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDialogElement>(null), close = useRef(onClose); close.current = onClose;
+  useEffect(() => { const d = box.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  return (
+    <dialog ref={box} className="window sheet" aria-label={title} onCancel={(e) => { if (e.target === box.current) { e.preventDefault(); close.current(); } }} onPointerDown={(e) => { if (e.target === box.current) close.current(); }}>
+      <header><button className="heart" onClick={() => close.current()} aria-label="Close">♥</button><h2 aria-hidden="true">{title}</h2></header>
+      <div className="inside" tabIndex={-1} autoFocus>{children}</div>
+    </dialog>
+  );
+}
+
 export const Says = ({ who, face, children }: { who: Who; face?: Face; children: ReactNode }) => (
   <div className="says"><Bunny who={who} face={face} className="bob" /><p>{children}</p></div>
 );
@@ -41,6 +53,10 @@ export function Hearts({ value, onChange, size = 24 }: { value: number | null; o
 }
 
 export const Bar = ({ value, label }: { value: number; label: string }) => <span className="bar" role="img" aria-label={`${label}: ${value}%`}><i style={{ width: `${value}%` }} /></span>;
+
+export const Pick = <T extends string | number>({ value, options, onPick, label, className = "" }: { value: T; options: readonly (readonly [T, ReactNode])[]; onPick: (v: T) => void; label: string; className?: string }) => (
+  <div className={`tabs ${className}`} role="group" aria-label={label}>{options.map(([v, name]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => { blip(); onPick(v); }}>{name}</button>)}</div>
+);
 
 export const Shelves = ({ value, onPick, busy }: { value?: Status; onPick: (s: Status) => void; busy?: boolean }) => (
   <div className="shelves" role="group" aria-label="Shelf">{STATUSES.map((s) => <button key={s} type="button" disabled={busy} aria-pressed={value === s} onClick={() => { blip(); onPick(s); }}><Mascot status={s} /><span>{SHELF[s].short}</span></button>)}</div>

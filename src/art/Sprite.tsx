@@ -1,5 +1,5 @@
 import { memo, type CSSProperties } from "react";
-import { bunny, FUR, SHELF, type Face, type Layer, type Who } from "./bunnies";
+import { bunny, FUR, SHELF, type Face, type Layer, type Pose, type Who } from "./bunnies";
 import { art, COLORS, type ArtName } from "./sprites";
 import type { Status } from "../lib/types";
 
@@ -39,10 +39,11 @@ export const Bunny = memo(({ who, face, ...rest }: Look & { who: Who; face?: Fac
   return <Stack fur={FUR[who]} body={[body]} extra={[wear]} {...rest} />;
 });
 
-export const Mascot = memo(({ status, ...rest }: Look & { status: Status }) => {
-  const s = SHELF[status], [body, wear] = bunny(s.who, s.face);
+export const Posed = memo(({ pose: s, ...rest }: Look & { pose: Pose }) => {
+  const [body, wear] = bunny(s.who, s.face);
   return <Stack fur={FUR[s.who]} body={[body]} extra={[wear, ...(s.lie ? [] : s.extra)]} loose={s.lie ? s.extra : []} lie={s.lie} {...rest} />;
 });
+export const Mascot = ({ status, ...rest }: Look & { status: Status }) => <Posed pose={SHELF[status]} {...rest} />;
 
 const Stack = ({ fur, body, extra, loose = [], lie, label, className = "", style }: Look & { fur: string; body: Layer[]; extra: Layer[]; loose?: Layer[]; lie?: boolean }) => {
   const draw = (l: Layer[], f?: string) => rects(l, f).map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} style={{ fill: r.c }} />);

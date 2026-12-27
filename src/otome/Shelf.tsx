@@ -18,7 +18,7 @@ export function Shelf({ on }: { on: string }) {
   const shown = useMemo(() => games.filter((g) => (!current || g.status === current) && (!platform || g.platform === platform) && g.title.toLowerCase().includes(find.trim().toLowerCase())).sort((a, b) => SORTS[sort][1](a, b)), [games, current, platform, find, sort]);
   return (
     <Window title={current ? SHELF[current].name : "Every game"} side={<span className="count">{shown.length}</span>}>
-      <div className="tabs" role="group" aria-label="Shelves">{[null, ...STATUSES].map((s) => <button key={s ?? "all"} aria-pressed={s === current} onClick={() => go(href("shelf", s ? { on: s } : {}), true)}>{s && <Mascot status={s} />}{s ? SHELF[s].short : "All"} <small>{count(s)}</small></button>)}</div>
+      <div className="tabs" role="group" aria-label="Shelves">{[null, ...STATUSES].map((s) => <button key={s ?? "all"} aria-pressed={s === current} onClick={() => go(href("otome/shelf", s ? { on: s } : {}), true)}>{s && <Mascot status={s} />}{s ? SHELF[s].short : "All"} <small>{count(s)}</small></button>)}</div>
       {games.length > 0 && <div className="filters"><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a game" aria-label="Find a game on this shelf" />
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort by">{Object.entries(SORTS).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select>
         {platforms.length > 1 && <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label="Platform"><option value="">Any platform</option>{platforms.map((p) => <option key={p}>{p}</option>)}</select>}</div>}
@@ -28,7 +28,7 @@ export function Shelf({ on }: { on: string }) {
           <span className="name">{g.title}</span>
           {g.rating ? <Hearts value={g.rating} size={16} /> : ["playing", "hold"].includes(g.status) ? <Bar value={g.progress} label="Progress" /> : <small>{[g.platform, year(g)].filter(Boolean).join(", ")}</small>}
         </button></li>))}</ul>
-        : <div className="empty"><Mascot status={current ?? "backlog"} className="bob" /><p>{find || platform ? "Nothing here matches that." : current ? SHELF[current].empty : "No games yet."}</p>{canEdit && !find && <button className="go" onClick={() => go(href("add"))}>Add a game</button>}</div>}
+        : <div className="empty"><Mascot status={current ?? "backlog"} className="bob" /><p>{find || platform ? "Nothing here matches that." : current ? SHELF[current].empty : "No games yet."}</p>{canEdit && !find && <button className="go" onClick={() => go(href("otome/add"))}>Add a game</button>}</div>}
     </Window>
   );
 }
